@@ -1,0 +1,17 @@
+CAPSTONE 4 FEEDBACK CORRECTION NOTE
+
+The integrated PayNest project has been updated against the three comments in the original 82/100 assessment.
+
+1. Missing bank-support rules now fail closed at startup. DefaultRoutingEngine validates that every provider in RoutingConfig has at least one BankSupportRule. An amount-only provider rule set throws an IllegalArgumentException and cannot be used to route a transaction.
+
+2. Final checkout outcomes are persisted after provider and payment-instrument processing. The terminal SUCCEEDED, FAILED or HELD transition and its corresponding payment_attempt_events row are committed in the same JDBC transaction. The event is linked to the idempotency key. PaymentAttemptStore.findEventsByKey exposes the event history for support and tests. Provider and payment-instrument exceptions are mapped to FAILED when the database is available.
+
+3. The submitted archive did not contain the earlier ZZ_BANK / ARI_BANK / 11:00 sample or a RoutingDemo class. This version uses CAPITEC as its unsupported-bank scenario. PayNestApplication now executes both an ABSA supported-bank route and a CAPITEC unsupported-bank route, and the README traces describe those same scenarios.
+
+Regression tests added:
+- RoutingPolicyTest.engineRejectsConfiguredProviderWithAmountRuleButNoBankSupportRule
+- RoutedPaymentPersistenceTest.pipelineResultIdentifiesDuplicateReplayAndReturnsSameRecordIdentity
+- RoutedPaymentPersistenceTest.paymentInstrumentExceptionIsPersistedAsTerminalFailure
+- Existing provider-outage persistence test now checks the final failure audit event.
+
+The original Capstone 1 domain model and Capstone 3 payment rails remain in the project.
